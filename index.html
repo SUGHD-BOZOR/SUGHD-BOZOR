@@ -71,6 +71,9 @@ SUGHD BOZOR
 </footer>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+ const SUPABASE_URL = "https://nykljxmmkuyosnniboku.supabase.co";
+const SUPABASE_KEY = "https://nykljxmmkuyosnniboku.supabase.co/rest/v1/";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 function addAd() {
   let title = document.getElementById("adTitle").value;
   let category = document.getElementById("adCategory").value;
