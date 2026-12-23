@@ -117,6 +117,7 @@ async function signIn() {
   const price = document.getElementById("adPrice").value;
   const phone = document.getElementById("adPhone").value;
   const description = document.getElementById("adDescription").value;
+   const file = document.getElementById("adImage").files[0];
 
   if (!title || !price || !phone) {
     alert("Маълумотро пур кунед!");
@@ -129,7 +130,26 @@ async function signIn() {
     alert("Аввал ворид шавед!");
     return;
   }
+  let imageUrl = "";
 
+  if (file) {
+    const filePath = `${user.id}/${Date.now()}-${file.name}`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("ads-images")
+      .upload(filePath, file);
+
+    if (uploadError) {
+      alert("Хатои акс: " + uploadError.message);
+      return;
+    }
+
+    const { data: urlData } = supabaseClient.storage
+      .from("ads-images")
+      .getPublicUrl(filePath);
+
+    imageUrl = urlData.publicUrl;
+  }
   const { error } = await supabaseClient
     .from("ads")
     .insert([{
@@ -138,7 +158,7 @@ async function signIn() {
       price: price,
       phone: phone,
       description: description,
-      user_id: user.id
+      image_url: imageUrl, user_id: user.id
     }]);
 
   if (error) {
@@ -166,6 +186,7 @@ data.forEach(ad => {
     item.className = "ad ad-from-db";
     item.innerHTML = `
       <h3>${ad.title}</h3>
+      ${ad.image_url ? `<img src="${ad.image_url}" style="width:100%;max-width:300px;border-radius:10px">` : ""}
       <p>${ad.category}</p>
       <p>${ad.description || ""}</p>
       <p>Нарх: ${ad.price} сомонӣ</p>
