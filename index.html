@@ -3,203 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SUGHD BOZOR</title>
+<title>SUGHD BOZOR — Бозори электронӣ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;font-family:Arial;background:#f1f5fa;color:#173454}
-header{background:#0756a5;color:white;padding:25px}
-h1{margin:0}
-.search{margin:15px;width:88%;padding:14px;border:0;border-radius:10px}
-h2{padding:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
-.cat{background:white;padding:22px 5px;text-align:center;border-radius:12px;font-weight:bold}
-.cat span{display:block;font-size:30px}
-.ad{background:white;margin:12px;padding:15px;border-radius:12px}
-.price{color:green;font-weight:bold}
-footer{background:#0756a5;color:white;text-align:center;padding:20px}
+:root{--blue:#0756a5;--dark:#12345a;--bg:#f3f6fa;--line:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#203247}
+header{background:var(--blue);color:white;padding:18px max(14px,calc((100% - 1150px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:800;letter-spacing:1px}.sub{font-size:13px;opacity:.9;margin-top:4px}
+button,.btn{border:0;border-radius:8px;padding:11px 14px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+header button{background:white;color:var(--blue)}button.secondary{background:#e8eef6;color:var(--dark)}button.danger{background:#b42318}
+main{max-width:1150px;margin:18px auto;padding:0 12px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 12px;color:var(--dark)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfd8e3;border-radius:8px;font-size:15px;background:white;margin:5px 0 10px}
+textarea{min-height:85px;resize:vertical}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+.categories{display:flex;gap:8px;overflow:auto;padding:3px 0 10px}
+.categories button{white-space:nowrap;background:#eaf1f9;color:var(--dark)}
+.categories button.active{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ad{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.ad img.cover{width:100%;height:175px;object-fit:cover;background:#edf1f5;cursor:pointer}
+.adbody{padding:12px}.ad h3{font-size:17px;margin:0 0 8px;overflow-wrap:anywhere}
+.price{color:#078044;font-size:19px;font-weight:bold;margin:8px 0}
+.muted{color:#66788c;font-size:13px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{padding:8px 10px;font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.hidden{display:none!important}.thumbs{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 10px}.thumbs img{width:65px;height:65px;object-fit:cover;border-radius:7px}
+footer{text-align:center;padding:25px;color:#758397;font-size:13px}
+#viewer{position:fixed;inset:0;background:#000e;z-index:99;display:none;align-items:center;justify-content:center;padding:15px}
+#viewer img{max-width:95vw;max-height:85vh;object-fit:contain}#viewer button{position:absolute;top:15px;right:15px}
+.note{font-size:13px;color:#68798c}
+@media(max-width:700px){.filters,.formgrid{grid-template-columns:1fr}.logo{font-size:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ad img.cover{height:135px}.adbody{padding:9px}.ad h3{font-size:15px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<header>
-<h1>🛍 SUGHD BOZOR</h1>
-<p>Бозори электронии вилояти Суғд</p>
-</header>
-<input class="search" placeholder="🔍 Ҷустуҷӯи мол...">
-<h2>Категорияҳо</h2>
-<div class="grid">
-<div class="cat"><span>🐑</span>Чорво</div>
-<div class="cat"><span>🚗</span>Мошин</div>
-<div class="cat"><span>🏠</span>Хона ва замин</div>
-<div class="cat"><span>👕</span>Либос</div>
-<div class="cat"><span>📱</span>Техника</div>
-<div class="cat"><span>🥬</span>Озуқаворӣ</div>
+<header><div class="top"><div><div class="logo">SUGHD BOZOR</div><div class="sub">Бозори электронии Тоҷикистон</div></div><div id="authStatus">Меҳмон</div><div class="actions"><button onclick="showAuth()">Воридшавӣ</button><button onclick="logout()">Баромадан</button></div></div></header>
+<main>
+<section class="panel">
+<h2>Ҷустуҷӯи эълонҳо</h2>
+<div class="filters">
+<input id="search" placeholder="Номи молро ҷустуҷӯ кунед..." oninput="renderAds()">
+<select id="city" onchange="renderAds()"><option value="">Ҳамаи шаҳрҳо ва ноҳияҳо</option></select>
+<select id="categoryFilter" onchange="renderAds()"><option value="">Ҳамаи категорияҳо</option></select>
+<select id="sort" onchange="renderAds()"><option value="new">Навтарин</option><option value="cheap">Аввал арзон</option><option value="expensive">Аввал қимат</option></select>
 </div>
-<h2>Эълонҳои нав</h2>
-<div class="ad">
-<h3>🐑 Гӯсфанд</h3>
-<p>Намунаи эълон — Суғд</p>
-<p class="price">Нарх: мувофиқа</p>
-</div>
-<div class="ad">
-<h3>🚗 Мошин</h3>
-<p>Намунаи эълон — Суғд</p>
-<p class="price">Нарх: мувофиқа</p>
-</div>
-<div class="ad">
-<h3>🏠 Хона ва замин</h3>
-<p>Намунаи эълон — Суғд</p>
-<p class="price">Нарх: мувофиқа</p>
-</div>
- <h2>Эълонҳои нав</h2>
-<div id="adsList"></div>
+<div class="categories" id="categoryButtons"></div>
+</section>
+
+<section class="panel" id="authPanel">
 <h2>Сабти ном / Воридшавӣ</h2>
-<div class="ad">
-  <input id="email" type="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Парол">
-  <button onclick="signUp()">Сабти ном</button>
-  <button onclick="signIn()">Ворид шудан</button>
-</div><h2>➕ Эълон илова кардан</h2>
-<div class="ad">
-  <input id="adTitle" placeholder="Номи мол" style="width:95%;padding:12px;margin:5px 0">
-  <select id="adCategory" style="width:100%;padding:12px;margin:5px 0">
-    <option>Чорво</option>
-    <option>Мошин</option>
-    <option>Хона ва замин</option>
-    <option>Либос</option>
-    <option>Техника</option>
-    <option>Озуқаворӣ</option>
-    <option>Дигар молҳо</option>
-  </select>
-  <input id="adPrice" placeholder="Нарх бо сомонӣ" style="width:95%;padding:12px;margin:5px 0">
-  <input id="adPhone" placeholder="Рақами телефон" style="width:95%;padding:12px;margin:5px 0">
-<input type="file" id="adImage" accept="image/*" style="width:95%;padding:12px;margin:5px 0">
-  <textarea id="adDescription" placeholder="Маълумоти мол" style="width:95%;padding:12px;margin:5px 0"></textarea>
-  <button onclick="addAd()" style="background:#0756a5;color:white;padding:13px;border:0;border-radius:8px;width:100%">Эълонро нашр кардан</button>
-</div><footer>
-SUGHD BOZOR
-<p>Бозори вилояти Суғд</p>
-</footer>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="formgrid">
+<div><input id="email" type="email" placeholder="Email"></div>
+<div><input id="password" type="password" placeholder="Рамз (на кам аз 6 аломат)"></div>
+</div>
+<div class="actions"><button onclick="signIn()">Ворид шудан</button><button class="secondary" onclick="signUp()">Сабти ном</button></div>
+<p class="note">Барои илова кардан ва идора кардани эълонҳо ба ҳисоб ворид шавед.</p>
+</section>
+
+<section class="panel" id="addPanel">
+<h2 id="formTitle">➕ Эълон илова кардан</h2>
+<div class="formgrid">
+<div><input id="adTitle" placeholder="Номи мол ё хизмат"></div>
+<div><select id="adCategory"></select></div>
+<div><input id="adPrice" type="number" min="0" placeholder="Нарх (сомонӣ)"></div>
+<div><input id="adPhone" type="tel" placeholder="Рақами телефон"></div>
+<div><select id="adCity"></select></div>
+<div><input id="adVillage" placeholder="Деҳа / маҳалла (масалан: Падрух)"></div>
+<div class="full"><textarea id="adDescription" placeholder="Тавсифи мол..."></textarea></div>
+<div class="full"><label><b>Аксҳо (то 20 сурат)</b></label><input id="adImages" type="file" accept="image/*" multiple onchange="previewImages()"><div class="note">Ҳар акс беҳтараш то 5 МБ бошад.</div><div class="thumbs" id="previews"></div></div>
+</div>
+<div class="actions"><button onclick="saveAd()" id="saveBtn">Эълонро нашр кардан</button><button class="secondary hidden" id="cancelEdit" onclick="resetForm()">Бекор кардан</button></div>
+<p class="note" id="formNote">Барои нашри эълон аввал ворид шавед.</p>
+</section>
+
+<section class="panel"><h2>Эълонҳои нав</h2><div id="adsList" class="grid">Бор шуда истодааст...</div></section>
+<section class="panel"><h2>⭐ Дӯстдоштаҳо</h2><div id="favoritesList" class="grid"></div></section>
+</main>
+<footer>SUGHD BOZOR © 2026 — Бозори электронии Тоҷикистон</footer>
+<div id="viewer" onclick="closeViewer()"><button>Пӯшидан ✕</button><img id="viewerImg" alt="Акси эълон"></div>
+
 <script>
- const SUPABASE_URL = "https://nykljxmmkuyosnniboku.supabase.co";
+const SUPABASE_URL = "https://nykljxmmkuyosnniboku.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QKpHlvNzCmJWy73wJyIyBw_9d-oO6Nd";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-async function signUp() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const categories = ["Чорво","Мошин","Хона ва замин","Либос","Техника","Хӯрокворӣ","Дигар"];
+const places = ["Хуҷанд","Бӯстон","Гулистон","Истиқлол","Истаравшан","Конибодом","Исфара","Панҷакент","Айнӣ","Ашт","Бобоҷон Ғафуров","Деваштич","Зафаробод","Ҷаббор Расулов","Мастчоҳ","Мастчоҳи Кӯҳӣ","Спитамен","Шаҳристон","Дигар"];
+let ads = [], user = null, editingId = null, selectedFiles = [];
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    alert(error.message);
-  } else {
-    alert("Сабти ном бомуваффақият шуд!");
-  }
+function fillSelects(){
+ const city=document.getElementById("city"), adCity=document.getElementById("adCity"), cat=document.getElementById("categoryFilter"), adCat=document.getElementById("adCategory"), buttons=document.getElementById("categoryButtons");
+ places.forEach(p=>{city.add(new Option(p,p));adCity.add(new Option(p,p));});
+ categories.forEach(c=>{cat.add(new Option(c,c));adCat.add(new Option(c,c));let b=document.createElement("button");b.textContent=c;b.onclick=()=>{cat.value=c;renderAds();};buttons.appendChild(b);});
 }
-
-async function signIn() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    alert(error.message);
-  } else {
-    alert("Шумо ворид шудед!");
-  }
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getPhotos(value){if(!value)return[];try{let x=JSON.parse(value);if(Array.isArray(x))return x;}catch(e){}return [value];}
+async function refreshUser(){
+ const {data}=await db.auth.getUser(); user=data.user||null;
+ document.getElementById("authStatus").textContent=user?("Ҳисоб: "+(user.email||"корбар")):"Меҳмон";
+ document.getElementById("formNote").textContent=user?"Эълони худро пур карда нашр кунед.":"Барои нашри эълон аввал ворид шавед.";
 }
- async function addAd() {
-  const title = document.getElementById("adTitle").value;
-  const category = document.getElementById("adCategory").value;
-  const price = document.getElementById("adPrice").value;
-  const phone = document.getElementById("adPhone").value;
-  const description = document.getElementById("adDescription").value;
-   const file = document.getElementById("adImage").files[0];
-
-  if (!title || !price || !phone) {
-    alert("Маълумотро пур кунед!");
-    return;
+async function signUp(){let email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(!email||password.length<6)return alert("Email ва рамзи на кам аз 6 аломатро ворид кунед.");let {error}=await db.auth.signUp({email,password});if(error)alert(error.message);else alert("Сабти ном иҷро шуд. Агар тасдиқи email талаб шавад, почтаро санҷед.");await refreshUser();}
+async function signIn(){let email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;let {error}=await db.auth.signInWithPassword({email,password});if(error)alert(error.message);else{await refreshUser();alert("Шумо ворид шудед.");}}
+async function logout(){await db.auth.signOut();await refreshUser();resetForm();await loadAds();}
+function showAuth(){document.getElementById("authPanel").scrollIntoView({behavior:"smooth"});}
+function previewImages(){selectedFiles=Array.from(document.getElementById("adImages").files||[]).slice(0,20);if((document.getElementById("adImages").files||[]).length>20)alert("Танҳо 20 акс иҷозат аст.");let box=document.getElementById("previews");box.innerHTML="";selectedFiles.forEach(f=>{let im=document.createElement("img");im.src=URL.createObjectURL(f);box.appendChild(im);});}
+async function saveAd(){
+ if(!user)return alert("Аввал ворид шавед.");
+ let title=document.getElementById("adTitle").value.trim(),price=document.getElementById("adPrice").value,phone=document.getElementById("adPhone").value.trim();
+ if(!title||!price||!phone)return alert("Ном, нарх ва телефонро пур кунед.");
+ let btn=document.getElementById("saveBtn");btn.disabled=true;btn.textContent="Интизор шавед...";
+ try{
+  let photoUrls=[];
+  if(editingId){let old=ads.find(a=>String(a.id)===String(editingId));photoUrls=getPhotos(old?.image_url);}
+  for(let i=0;i<selectedFiles.length;i++){
+   let file=selectedFiles[i];if(file.size>5*1024*1024)throw new Error("Акс "+file.name+" аз 5 МБ калон аст.");
+   let clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");let path=user.id+"/"+Date.now()+"-"+i+"-"+clean;
+   let {error}=await db.storage.from("ads-images").upload(path,file,{upsert:false});if(error)throw error;
+   let {data}=db.storage.from("ads-images").getPublicUrl(path);photoUrls.push(data.publicUrl);
   }
-
-  const { data: { user } } = await supabaseClient.auth.getUser();
-
-  if (!user) {
-    alert("Аввал ворид шавед!");
-    return;
-  }
-  let imageUrl = "";
-
-  if (file) {
-    const filePath = `${user.id}/${Date.now()}-${file.name}`;
-
-    const { error: uploadError } = await supabaseClient.storage
-      .from("ads-images")
-      .upload(filePath, file);
-
-    if (uploadError) {
-      alert("Хатои акс: " + uploadError.message);
-      return;
-    }
-
-    const { data: urlData } = supabaseClient.storage
-      .from("ads-images")
-      .getPublicUrl(filePath);
-
-    imageUrl = urlData.publicUrl;
-  }
-  const { error } = await supabaseClient
-    .from("ads")
-    .insert([{
-      title: title,
-      category: category,
-      price: price,
-      phone: phone,
-      description: description,
-      image_url: imageUrl, user_id: user.id
-    }]);
-
-  if (error) {
-    alert("Хато: " + error.message);
-    return;
-  }
-
-  alert("Эълон дар база сабт шуд!");
- }
- async function loadAds() {
-  const { data, error } = await supabaseClient
-    .from("ads")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    alert("Хато: " + error.message);
-    return;
-  }
-
-  document.querySelectorAll(".ad-from-db").forEach(el => el.remove());
-
-data.forEach(ad => {
-    const item = document.createElement("div");
-    item.className = "ad ad-from-db";
-    item.innerHTML = `
-      <h3>${ad.title}</h3>
-      ${ad.image_url ? `<img src="${ad.image_url}" style="width:100%;max-width:300px;border-radius:10px">` : ""}
-      <p>${ad.category}</p>
-      <p>${ad.description || ""}</p>
-      <p>Нарх: ${ad.price} сомонӣ</p>
-      <p>Телефон: ${ad.phone}</p>
-    `;
-    document.getElementById("adsList").appendChild(item);
-  });
+  let location=[document.getElementById("adCity").value,document.getElementById("adVillage").value.trim()].filter(Boolean).join(" — ");
+  let record={title,category:document.getElementById("adCategory").value,price:Number(price),phone,description:document.getElementById("adDescription").value.trim(),image_url:JSON.stringify(photoUrls),location,user_id:user.id};
+  let result=editingId?await db.from("ads").update(record).eq("id",editingId).eq("user_id",user.id):await db.from("ads").insert(record);
+  if(result.error)throw result.error;
+  alert(editingId?"Эълон нав шуд.":"Эълон нашр шуд.");resetForm();await loadAds();
+ }catch(e){alert("Хато: "+e.message);}finally{btn.disabled=false;btn.textContent="Эълонро нашр кардан";}
 }
-
-loadAds();
-</script> 
+function resetForm(){editingId=null;["adTitle","adPrice","adPhone","adVillage","adDescription"].forEach(id=>document.getElementById(id).value="");document.getElementById("adImages").value="";document.getElementById("previews").innerHTML="";selectedFiles=[];document.getElementById("formTitle").textContent="➕ Эълон илова кардан";document.getElementById("saveBtn").textContent="Эълонро нашр кардан";document.getElementById("cancelEdit").classList.add("hidden");}
+function editAd(id){let a=ads.find(x=>String(x.id)===String(id));if(!a)return;if(!user||a.user_id!==user.id)return alert("Ин эълон аз они шумо нест.");editingId=a.id;document.getElementById("adTitle").value=a.title||"";document.getElementById("adCategory").value=a.category||categories[0];document.getElementById("adPrice").value=a.price||"";document.getElementById("adPhone").value=a.phone||"";document.getElementById("adDescription").value=a.description||"";let parts=(a.location||"").split(" — ");document.getElementById("adCity").value=places.includes(parts[0])?parts[0]:"Дигар";document.getElementById("adVillage").value=parts.slice(1).join(" — ");document.getElementById("formTitle").textContent="✏️ Таҳрири эълон";document.getElementById("saveBtn").textContent="Тағйиротро нигоҳ доштан";document.getElementById("cancelEdit").classList.remove("hidden");document.getElementById("addPanel").scrollIntoView({behavior:"smooth"});}
+async function deleteAd(id){if(!confirm("Эълонро нест мекунед?"))return;let {error}=await db.from("ads").delete().eq("id",id).eq("user_id",user.id);if(error)alert(error.message);else await loadAds();}
+async function toggleFavorite(id){if(!user)return alert("Барои дӯстдоштаҳо ворид шавед.");let {data,error}=await db.from("ad_favorites").select("id").eq("user_id",user.id).eq("ad_id",String(id)).maybeSingle();if(error)return alert(error.message);if(data){let r=await db.from("ad_favorites").delete().eq("id",data.id);if(r.error)alert(r.error.message);}else{let r=await db.from("ad_favorites").insert({user_id:user.id,ad_id:String(id)});if(r.error)alert(r.error.message);}await loadFavorites();}
+function card(a){let photos=getPhotos(a.image_url),photo=photos[0]||"";let own=user&&a.user_id===user.id;let div=document.createElement("article");div.className="ad";div.innerHTML=`${photo?`<img class="cover" src="${safe(photo)}" alt="Акс" onclick="openViewer('${safe(photo)}')">`:`<div class="cover" style="display:grid;place-items:center;color:#8998a8">Акс нест</div>`}<div class="adbody"><h3>${safe(a.title)}</h3><div class="muted">${safe(a.category||"")} · ${safe(a.location||"Маҳал нишон дода нашудааст")}</div><div class="price">${Number(a.price||0).toLocaleString("ru-RU")} сомонӣ</div><div>${safe(a.description||"")}</div><div class="muted">${photos.length} акс · ${safe(a.phone||"")}</div><div class="actions"><button onclick="location.href='tel:${safe(a.phone||"")}'">Занг задан</button><button class="secondary" onclick="toggleFavorite('${safe(a.id)}')">☆ Дӯстдошта</button>${own?`<button class="secondary" onclick="editAd('${safe(a.id)}')">Таҳрир</button><button class="danger" onclick="deleteAd('${safe(a.id)}')">Нест кардан</button>`:""}</div>${photos.length>1?`<div class="thumbs">${photos.slice(1).map(p=>`<img src="${safe(p)}" onclick="openViewer('${safe(p)}')">`).join("")}</div>`:""}</div>`;return div;}
+function renderAds(){let q=document.getElementById("search").value.toLowerCase(),city=document.getElementById("city").value,cat=document.getElementById("categoryFilter").value,sort=document.getElementById("sort").value;let list=ads.filter(a=>(!q||[a.title,a.description,a.category,a.location].join(" ").toLowerCase().includes(q))&&(!city||(a.location||"").includes(city))&&(!cat||a.category===cat));if(sort==="cheap")list.sort((a,b)=>a.price-b.price);else if(sort==="expensive")list.sort((a,b)=>b.price-a.price);else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));let box=document.getElementById("adsList");box.innerHTML="";if(!list.length){box.textContent="Эълон ёфт нашуд.";return;}list.forEach(a=>box.appendChild(card(a)));}
+async function loadAds(){let {data,error}=await db.from("ads").select("*").order("created_at",{ascending:false});if(error){document.getElementById("adsList").textContent="Хато: "+error.message;return;}ads=data||[];renderAds();await loadFavorites();}
+async function loadFavorites(){let box=document.getElementById("favoritesList");box.innerHTML="";if(!user){box.textContent="Барои дидани дӯстдоштаҳо ворид шавед.";return;}let {data,error}=await db.from("ad_favorites").select("ad_id").eq("user_id",user.id);if(error){box.textContent="Хато: "+error.message;return;}let ids=(data||[]).map(x=>String(x.ad_id));let list=ads.filter(a=>ids.includes(String(a.id)));if(!list.length){box.textContent="Ҳоло эълони дӯстдошта нест.";return;}list.forEach(a=>box.appendChild(card(a)));}
+function openViewer(src){document.getElementById("viewerImg").src=src;document.getElementById("viewer").style.display="flex";}
+function closeViewer(){document.getElementById("viewer").style.display="none";}
+fillSelects();refreshUser().then(loadAds);db.auth.onAuthStateChange(()=>refreshUser().then(loadAds));
+</script>
 </body>
 </html>
