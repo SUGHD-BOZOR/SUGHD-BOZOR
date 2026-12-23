@@ -53,7 +53,6 @@ footer{background:#0756a5;color:white;text-align:center;padding:20px}
 SUGHD BOZOR
 <p>Бозори вилояти Суғд</p>
 </footer><h2>➕ Эълон илова кардан</h2>
-
 <div class="ad">
   <input id="adTitle" placeholder="Номи мол" style="width:95%;padding:12px;margin:5px 0">
   <select id="adCategory" style="width:100%;padding:12px;margin:5px 0">
@@ -94,48 +93,6 @@ function addAd() {
 
   alert("Эълон илова шуд!");
 }
-</script> <h2>➕ Эълон илова кардан</h2>
-
-<div class="ad">
-  <input id="adTitle" placeholder="Номи мол" style="width:95%;padding:12px;margin:5px 0">
-  <select id="adCategory" style="width:100%;padding:12px;margin:5px 0">
-    <option>Чорво</option>
-    <option>Мошин</option>
-    <option>Хона ва замин</option>
-    <option>Либос</option>
-    <option>Техника</option>
-    <option>Озуқаворӣ</option>
-    <option>Дигар молҳо</option>
-  </select>
-  <input id="adPrice" placeholder="Нарх бо сомонӣ" style="width:95%;padding:12px;margin:5px 0">
-  <input id="adPhone" placeholder="Рақами телефон" style="width:95%;padding:12px;margin:5px 0">
-  <textarea id="adDescription" placeholder="Маълумоти мол" style="width:95%;padding:12px;margin:5px 0"></textarea>
-  <button onclick="addAd()" style="background:#0756a5;color:white;padding:13px;border:0;border-radius:8px;width:100%">Эълонро нашр кардан</button>
-</div>
-
-<script>
-function addAd() {
-  let title = document.getElementById("adTitle").value;
-  let category = document.getElementById("adCategory").value;
-  let price = document.getElementById("adPrice").value;
-  let phone = document.getElementById("adPhone").value;
-  let description = document.getElementById("adDescription").value;
-
-  if (!title || !price || !phone) {
-    alert("Номи мол, нарх ва телефонро пур кунед!");
-    return;
-  }
-
-  let ad = document.createElement("div");
-  ad.className = "ad";
-  ad.innerHTML = "<h3>" + title + "</h3><p>" + category +
-    "</p><p>" + description + "</p><p class='price'>Нарх: " +
-    price + " сомонӣ</p><p>Телефон: " + phone + "</p>";
-
-  document.body.insertBefore(ad, document.querySelector("footer"));
-
-  alert("Эълон илова шуд!");
-}
-</script>
+</script> 
 </body>
 </html>
