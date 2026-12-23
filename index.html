@@ -49,6 +49,8 @@ footer{background:#0756a5;color:white;text-align:center;padding:20px}
 <p>Намунаи эълон — Суғд</p>
 <p class="price">Нарх: мувофиқа</p>
 </div>
+ <h2>Эълонҳои нав</h2>
+<div id="adsList"></div>
 <h2>Сабти ном / Воридшавӣ</h2>
 <div class="ad">
   <input id="email" type="email" placeholder="Email">
@@ -193,7 +195,7 @@ data.forEach(ad => {
       <p>Нарх: ${ad.price} сомонӣ</p>
       <p>Телефон: ${ad.phone}</p>
     `;
-    document.body.appendChild(item);
+    document.getElementById("adsList").appendChild(item);
   });
 }
 
