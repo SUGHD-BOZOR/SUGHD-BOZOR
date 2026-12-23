@@ -112,26 +112,41 @@ async function signIn() {
   }
 }
  function addAd() {
-  let title = document.getElementById("adTitle").value;
-  let category = document.getElementById("adCategory").value;
-  let price = document.getElementById("adPrice").value;
-  let phone = document.getElementById("adPhone").value;
-  let description = document.getElementById("adDescription").value;
+  const title = document.getElementById("adTitle").value;
+  const category = document.getElementById("adCategory").value;
+  const price = document.getElementById("adPrice").value;
+  const phone = document.getElementById("adPhone").value;
+  const description = document.getElementById("adDescription").value;
 
   if (!title || !price || !phone) {
-    alert("Номи мол, нарх ва телефонро пур кунед!");
+    alert("Маълумотро пур кунед!");
     return;
   }
 
-  let ad = document.createElement("div");
-  ad.className = "ad";
-  ad.innerHTML = "<h3>" + title + "</h3><p>" + category +
-    "</p><p>" + description + "</p><p class='price'>Нарх: " +
-    price + " сомонӣ</p><p>Телефон: " + phone + "</p>";
+  const { data: { user } } = await supabaseClient.auth.getUser();
 
-  document.body.insertBefore(ad, document.querySelector("footer"));
+  if (!user) {
+    alert("Аввал ворид шавед!");
+    return;
+  }
 
-  alert("Эълон илова шуд!");
+  const { error } = await supabaseClient
+    .from("ads")
+    .insert([{
+      title: title,
+      category: category,
+      price: price,
+      phone: phone,
+      description: description,
+      user_id: user.id
+    }]);
+
+  if (error) {
+    alert("Хато: " + error.message);
+    return;
+  }
+
+  alert("Эълон дар база сабт шуд!");
  }
 </script> 
 </body>
