@@ -159,9 +159,11 @@ async function signIn() {
     return;
   }
 
-  data.forEach(ad => {
+  document.querySelectorAll(".ad-from-db").forEach(el => el.remove());
+
+data.forEach(ad => {
     const item = document.createElement("div");
-    item.className = "ad";
+    item.className = "ad ad-from-db";
     item.innerHTML = `
       <h3>${ad.title}</h3>
       <p>${ad.category}</p>
