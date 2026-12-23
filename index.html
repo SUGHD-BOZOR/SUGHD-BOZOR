@@ -49,7 +49,13 @@ footer{background:#0756a5;color:white;text-align:center;padding:20px}
 <p>Намунаи эълон — Суғд</p>
 <p class="price">Нарх: мувофиқа</p>
 </div>
-<h2>➕ Эълон илова кардан</h2>
+<h2>Сабти ном / Воридшавӣ</h2>
+<div class="ad">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Парол">
+  <button onclick="signUp()">Сабти ном</button>
+  <button onclick="signIn()">Ворид шудан</button>
+</div><h2>➕ Эълон илова кардан</h2>
 <div class="ad">
   <input id="adTitle" placeholder="Номи мол" style="width:95%;padding:12px;margin:5px 0">
   <select id="adCategory" style="width:100%;padding:12px;margin:5px 0">
@@ -74,7 +80,37 @@ SUGHD BOZOR
  const SUPABASE_URL = "https://nykljxmmkuyosnniboku.supabase.co";
 const SUPABASE_KEY = "https://nykljxmmkuyosnniboku.supabase.co/rest/v1/";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-function addAd() {
+async function signUp() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    alert(error.message);
+  } else {
+    alert("Сабти ном бомуваффақият шуд!");
+  }
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    alert(error.message);
+  } else {
+    alert("Шумо ворид шудед!");
+  }
+}function addAd() {
   let title = document.getElementById("adTitle").value;
   let category = document.getElementById("adCategory").value;
   let price = document.getElementById("adPrice").value;
