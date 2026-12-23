@@ -148,6 +148,32 @@ async function signIn() {
 
   alert("Эълон дар база сабт шуд!");
  }
+ async function loadAds() {
+  const { data, error } = await supabaseClient
+    .from("ads")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Хато: " + error.message);
+    return;
+  }
+
+  data.forEach(ad => {
+    const item = document.createElement("div");
+    item.className = "ad";
+    item.innerHTML = `
+      <h3>${ad.title}</h3>
+      <p>${ad.category}</p>
+      <p>${ad.description || ""}</p>
+      <p>Нарх: ${ad.price} сомонӣ</p>
+      <p>Телефон: ${ad.phone}</p>
+    `;
+    document.body.appendChild(item);
+  });
+}
+
+loadAds();
 </script> 
 </body>
 </html>
